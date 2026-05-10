@@ -1,0 +1,132 @@
+body {
+  background-color: #050505;
+  color: #ffb6c1;
+  font-family: 'Georgia', serif;
+  text-align: center;
+  margin: 0;
+  overflow: hidden;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  touch-action: none;
+}
+
+.header {
+  margin-top: 15vh;
+  z-index: 10;
+  position: relative;
+}
+
+h1 {
+  font-size: 1.8rem;
+  margin-bottom: 5px;
+  color: #ffb6c1;
+  font-weight: normal;
+}
+
+p {
+  font-size: 1.1rem;
+  color: #fff;
+  margin-top: 0;
+}
+
+.highlight {
+  color: #ff8da1;
+  font-weight: bold;
+  font-size: 1.8rem;
+  display: block;
+  margin: 10px 0;
+}
+
+.buttons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+button {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 30px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  backdrop-filter: blur(5px);
+  transition: 0.3s;
+}
+
+button:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+  transform: scale(1.05);
+}
+
+#garden, #butterflies {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Lets you click through to plant */
+}
+
+/* Flower Animations */
+.flower-wrapper {
+  position: absolute;
+  bottom: 0;
+  transform-origin: bottom center;
+  animation: growUp 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes growUp {
+  0% { transform: scaleY(0) scaleX(0); opacity: 0; }
+  100% { transform: scaleY(1) scaleX(1); opacity: 1; }
+}
+
+/* A gentle wind effect */
+.sway {
+  animation: windSway 6s ease-in-out infinite alternate;
+  transform-origin: bottom center;
+}
+
+@keyframes windSway {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(3deg); }
+}
+
+/* Butterfly Animations */
+.butterfly {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  transition: transform 0.1s linear;
+}
+
+.wing {
+  position: absolute;
+  width: 12px;
+  height: 20px;
+  background: radial-gradient(circle, #ff8da1, #d8a1ff);
+  border-radius: 50% 50% 0 50%;
+  top: 2px;
+  box-shadow: 0 0 8px rgba(255, 141, 161, 0.6);
+  animation: flap 0.15s infinite alternate ease-in-out;
+}
+
+.wing.left {
+  left: 0;
+  transform-origin: right center;
+}
+
+.wing.right {
+  left: 12px;
+  border-radius: 50% 50% 50% 0;
+  transform-origin: left center;
+}
+
+@keyframes flap {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(70deg); }
+}

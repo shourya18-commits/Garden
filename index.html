@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>SINCE YOU SAID YOU LOVE FLOWERS</title>
+  <style>
+    body {
+      background-color: #050505;
+      color: #ffb6c1;
+      font-family: 'Georgia', serif;
+      text-align: center;
+      margin: 0;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .header {
+      margin-top: 15vh;
+      z-index: 10;
+      position: relative;
+      pointer-events: auto;
+    }
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 5px;
+      color: #ffb6c1;
+      font-weight: normal;
+    }
+    p {
+      font-size: 1.1rem;
+      color: #fff;
+      margin-top: 0;
+    }
+    .highlight {
+      color: #ff8da1;
+      font-weight: bold;
+      font-size: 1.8rem;
+      display: block;
+      margin: 10px 0;
+    }
+    .buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    button {
+      background-color: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      backdrop-filter: blur(5px);
+      transition: 0.3s;
+      pointer-events: auto;
+    }
+    #garden, #butterflies {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .flower-wrapper {
+      position: absolute;
+      bottom: 0;
+      transform-origin: bottom center;
+    }
+    .sway {
+      animation: windSway 6s ease-in-out infinite alternate;
+      transform-origin: bottom center;
+    }
+    @keyframes windSway {
+      0% { transform: rotate(-3deg); }
+      100% { transform: rotate(3deg); }
+    }
+    .butterfly {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+    }
+    .wing {
+      position: absolute;
+      width: 12px;
+      height: 20px;
+      background: radial-gradient(circle, #ff8da1, #d8a1ff);
+      border-radius: 50% 50% 0 50%;
+      top: 2px;
+      box-shadow: 0 0 8px rgba(255, 141, 161, 0.6);
+      animation: flap 0.15s infinite alternate ease-in-out;
+    }
+    .wing.left {
+      left: 0;
+      transform-origin: right center;
+    }
+    .wing.right {
+      left: 12px;
+      border-radius: 50% 50% 50% 0;
+      transform-origin: left center;
+    }
+    @keyframes flap {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(70deg); }
+    }
+
+    /* BULLETPROOF MOBILE ANIMATIONS */
+    .stem-container {
+      transform-origin: bottom center;
+      transform: scaleY(0);
+      animation: growStem 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+    @keyframes growStem {
+      to { transform: scaleY(1); }
+    }
+
+    .petals-container {
+      position: absolute;
+      left: 50px; /* Centers petals on the stem */
+      top: 50px;  /* Top height of the stem */
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      animation: popPetals 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      animation-delay: 0.9s; /* Waits for stem to grow before popping */
+    }
+    @keyframes popPetals {
+      to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Since you said you love flowers my sweet little babygirl 💗 </h1>
+    <p>Click Anywhere to <span class="highlight">Plant Flowers</span> 🪄 or turn on Auto Bloom</p>
+    <div class="buttons">
+      <button id="clearBtn" ontouchstart="event.stopPropagation()">Clear Garden</button>
+      <button id="autoBtn" ontouchstart="event.stopPropagation()">▶ Auto Bloom</button>
+    </div>
+  </div>
+
+  <div id="garden"></div>
+  <div id="butterflies"></div>
+  <audio id="bgm" src="song.mp3" loop></audio>
+
+  <script>
+    const colors = ['#ff8da1', '#d8a1ff', '#ffe18d', '#8dd5ff', '#ffb6c1'];
+    const garden = document.getElementById('garden');
+    const butterflyContainer = document.getElementById('butterflies');
+    const bgm = document.getElementById('bgm');
+    let autoBloomInterval;
+    let musicStarted = false;
+    let lastTapTime = 0; 
+
+    function plantFlower(x, y) {
+      try {
+        if (bgm && !musicStarted) {
+          let p = bgm.play();
+          if (p !== undefined) p.catch(() => {}); 
+          musicStarted = true;
+        }
+      } catch(e) {}
+
+      const screenHeight = window.innerHeight;
+      let height;
+      if (y !== undefined && y > 0) {
+        height = screenHeight - y - 50; 
+        if (height < 50) height = 50; 
+      } else {
+        height = screenHeight * 0.3 + Math.random() * (screenHeight * 0.55);
+      }
+
+      const curve = (Math.random() - 0.5) * 150; 
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flower-wrapper sway';
+      wrapper.style.left = x + 'px';
+      wrapper.style.width = '100px';
+      wrapper.style.height = height + 50 + 'px';
+      wrapper.style.marginLeft = '-50px';
+
+      // Rebuilt using separate, cleanly animated HTML boxes
+      wrapper.innerHTML = `
+        <div class="stem-container" style="width: 100px; height: ${height + 50}px;">
+          <svg width="100" height="${height + 50}" style="overflow: visible;">
+            <path d="M 50 ${height + 50} Q ${50 + curve} ${height/2} 50 50" 
+                  fill="none" stroke="#68a068" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="petals-container" style="filter: drop-shadow(0px 0px 8px ${color});">
+          <svg width="40" height="40" viewBox="-20 -20 40 40" style="overflow: visible;">
+            <circle cx="-10" cy="-10" r="15" fill="${color}" opacity="0.9"/>
+            <circle cx="10" cy="-10" r="15" fill="${color}" opacity="0.9"/>
+            <circle cx="-10" cy="10" r="15" fill="${color}" opacity="0.9"/>
+            <circle cx="10" cy="10" r="15" fill="${color}" opacity="0.9"/>
+            <circle cx="0" cy="0" r="12" fill="#fff" opacity="0.8"/>
+          </svg>
+        </div>
+      `;
+
+      garden.appendChild(wrapper);
+      if (Math.random() > 0.7) spawnButterfly(x, screenHeight - height - 50);
+    }
+
+    function spawnButterfly(startX, startY) {
+      const b = document.createElement('div');
+      b.className = 'butterfly';
+      b.innerHTML = `<div class="wing left"></div><div class="wing right"></div>`;
+      butterflyContainer.appendChild(b);
+
+      let posX = startX;
+      let posY = startY;
+      let time = Math.random() * 100;
+
+      function animateFly() {
+        time += 0.05;
+        posX += Math.sin(time) * 2;
+        posY -= 1.5 + Math.cos(time) * 1;
+        b.style.transform = `translate(${posX}px, ${posY}px)`;
+
+        if (posY < -50 || posX < -50 || posX > window.innerWidth + 50) {
+          b.remove();
+        } else {
+          requestAnimationFrame(animateFly);
+        }
+      }
+      animateFly();
+    }
+
+    function handleTap(e) {
+      if (e.target.tagName === 'BUTTON') return;
+      
+      const now = Date.now();
+      if (now - lastTapTime < 100) return; 
+      lastTapTime = now;
+
+      let x = e.clientX;
+      let y = e.clientY;
+      
+      if (e.touches && e.touches.length > 0) {
+        x = e.touches[0].clientX;
+        y = e.touches[0].clientY;
+      }
+      
+      plantFlower(x, y);
+    }
+
+    window.addEventListener('touchstart', handleTap, {passive: true});
+    window.addEventListener('mousedown', handleTap);
+
+    document.getElementById('autoBtn').addEventListener('click', function(e) {
+      e.stopPropagation(); 
+      if (autoBloomInterval) {
+        clearInterval(autoBloomInterval);
+        autoBloomInterval = null;
+        this.innerText = '▶ Auto Bloom';
+      } else {
+        this.innerText = '⏸ Stop Bloom';
+        autoBloomInterval = setInterval(() => {
+          plantFlower(Math.random() * window.innerWidth); 
+        }, 450);
+      }
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', function(e) {
+      e.stopPropagation();
+      garden.innerHTML = '';
+      butterflyContainer.innerHTML = '';
+    });
+  </script>
+</body>
+</html>
